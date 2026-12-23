@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Gestureless Ad Navigation Intervention Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  button { margin: 0.4rem 0.4rem 0.4rem 0; padding: 0.5rem 0.9rem; font-size: 14px; cursor: pointer; }
+  pre { background: #f4f4f4; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+  .note { color: #555; font-size: 13px; }
+  #iframe-container iframe { width: 100%; height: 70px; border: 1px solid #ccc; margin-top: 0.5rem; }
+</style>
+
+<h1>Gestureless Ad Navigation Intervention Demo</h1>
+<p class="note">
+  Loaded script: <code>adengine.js</code> (matches EasyList <code>/adengine.js</code>).
+  Target cross-site URL: <code>https://example.com/</code>.
+</p>
+
+<div>
+  <h3>Should be BLOCKED (when feature enabled)</h3>
+  <button id="btn-tabunder">1. Tab-under (window.open + main-frame redirect)</button><br>
+  <button id="btn-delayed">2. Spontaneous main-frame redirect (waits 5.5s for gesture expiry)</button><br>
+  <button id="btn-iframe">3. Ad iframe → top-level redirect (waits 5.5s for gesture expiry)</button><br>
+  <a href="?auto=1">4. Auto-trigger on load (no gesture at all)</a>
+</div>
+
+<div>
+  <h3>Should be ALLOWED (control)</h3>
+  <button id="btn-gesture">Ad script redirect WITH user gesture</button>
+</div>
+
+<p id="status" class="note">Status: idle</p>
+<div id="iframe-container"></div>
+
+<h3>ReportingObserver (<code>intervention</code> reports)</h3>
+<pre id="reports">(none yet — also check DevTools Issues panel &amp; Console)</pre>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const reportsEl = document.getElementById('reports');
+  const received = [];
+
+  if ('ReportingObserver' in window) {
+    new ReportingObserver((reports) => {
+      for (const r of reports) {
+        received.push({
+          type: r.type,
+          url: r.url,
+          body: r.body ? {
+            id: r.body.id,
+            message: r.body.message,
+            sourceFile: r.body.sourceFile,
+            lineNumber: r.body.lineNumber,
+            columnNumber: r.body.columnNumber,
+          } : null,
+        });
+      }
+      reportsEl.textContent = JSON.stringify(received, null, 2);
+    }, { types: ['intervention'], buffered: true }).observe();
+  }
+</script>
+
+<!-- Must stay named adengine.js so AdTagging tags it via EasyList /adengine.js -->
+<script src="adengine.js"></script>
