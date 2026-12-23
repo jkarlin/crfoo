@@ -9,10 +9,22 @@
   #iframe-container iframe { width: 100%; height: 70px; border: 1px solid #ccc; margin-top: 0.5rem; }
 </style>
 
+<script>
+  // Minimal self-hosted mode when loaded as an ad iframe via
+  // index.html?iframe=1&ad_filterlist_demo_param=1
+  if (new URLSearchParams(location.search).get('iframe') === '1') {
+    document.write('<p style="font-family:sans-serif;font-size:13px;margin:8px">Ad iframe (<code>?ad_filterlist_demo_param=1</code>): navigating top frame in 5.5s...</p>');
+    setTimeout(() => {
+      window.top.location.href = 'https://example.com/';
+    }, 5500);
+    window.stop();
+  }
+</script>
+
 <h1>Gestureless Ad Navigation Intervention Demo</h1>
 <p class="note">
-  Loaded script: <code>adengine.js</code> (matches EasyList <code>/adengine.js</code>).
-  Target cross-site URL: <code>https://example.com/</code>.
+  Uses Chrome's built-in debug filter rule <code>?ad_filterlist_demo_param=1</code>.
+  Cross-site target: <code>https://example.com/</code>.
 </p>
 
 <div>
@@ -35,7 +47,6 @@
 <pre id="reports">(none yet — also check DevTools Issues panel &amp; Console)</pre>
 
 <script>
-  const statusEl = document.getElementById('status');
   const reportsEl = document.getElementById('reports');
   const received = [];
 
@@ -59,5 +70,4 @@
   }
 </script>
 
-<!-- Must stay named adengine.js so AdTagging tags it via EasyList /adengine.js -->
-<script src="adengine.js"></script>
+<script src="demo_ad.js?ad_filterlist_demo_param=1"></script>
